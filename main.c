@@ -53,11 +53,15 @@ Bonus challenge: Rewrite the program to store the numbers in an array before cal
 */
 
 #include <stdio.h>
+#include <stdlib.h>
 
+// Using a macro for this exercise instead of MALLOC to make easier
 #define MAX_SIZE 30
 
+// Struct to hold values
+// long long to gurantee that it has 64 bits
 struct MyStruct{
-    int sum;
+    long long sum;
     double avg;
     int min;
     int max;
@@ -65,14 +69,14 @@ struct MyStruct{
     int even;
 };
 
-int check_is_num(int x);
-struct MyStruct calculations(int arr[]);
+// Initialised functions
+struct MyStruct calculations(int arr[], int count);
+void print_results(struct MyStruct results);
 
-int main()
+int main(void)
 {
-    int num_of_entries = -1;
+    int num_of_entries;
     int arr[MAX_SIZE];
-    int *ptr;
 
     printf("Welcome!\n");
     printf("How many numbers do you want to use: ");
@@ -80,57 +84,73 @@ int main()
     // Takes input from user
     // Value of NOM will be unchanged if int is not entered
     // Program will end if number is not given
-    if (check_is_num(scanf("%d", &num_of_entries)))
+    // scanf returns # successful inputs
+    if (scanf("%d", &num_of_entries) && num_of_entries < MAX_SIZE)
     {
-        int input = -1;
-        // For the number of entries - take input
+        int input = 0;
+
         for (int i = 0; i < num_of_entries; i++)
         {
-            // Add values to array after they have been cleansed
-            // Might be problem with having lots of -1 if the input is not integers
-            if(check_is_num(scanf("%d", &input)))
-            {
-                arr[i] = input;
-            }
+            // Check if input is an integer
+            if(scanf("%d", &input) != 1)
+                return -1;
+
+            arr[i] = input;
         }
 
         // Complete operations
-        struct MyStruct A = calculations(arr);
+        // sizeof(arr) / sizeof(arr[0]);
+        // Would be used if the entire array was in use
+        // If to be used now would return the rest of array, ie 30 values.
+        struct MyStruct A = calculations(arr, num_of_entries);
 
-        printf("%d, %.2f, %d, %d, %d, %d\n", A.sum, A.avg, A.min, A.max, A.odd, A.even);
+        print_results(A);
     }
+
+    /*
+    Testing Values
+    */
+    int a[] = {10, -3, 8, 15, 20};
+    int b[] = {5};
+    int c[] = {-2, -4, -6};
+    int d[] = {0, 0, 0};
+
+    printf("-------------------------\nTesting\n----------------------\n");
+    struct MyStruct B = calculations(a, 5);
+    print_results(B);
+
+    struct MyStruct C = calculations(b, 1);
+    print_results(C);
+
+    struct MyStruct D = calculations(c, 3);
+    print_results(D);
+
+    struct MyStruct E = calculations(d, 3);
+    print_results(E);
 
     return 0;
 }
 
-
-int check_is_num(int x)
+struct MyStruct calculations(int arr[], int count)
 {
-    if (x > MAX_SIZE || x == -1)
-    {
-        return 0;
-    }
+    // Have to initialise all values of the struct to 0
+    struct MyStruct A = {0};
 
-    return 1;
-}
-
-struct MyStruct calculations(int arr[])
-{
-    struct MyStruct A;
-
-    // Pointer to start of array
-    // Doesnt need memory just points to first value
-    int *ptr = arr;
+    // Assign meaningful values before comparison
+    A.min = arr[0];
+    A.max = arr[0];
     
     // Goes through the array
-    while (*ptr != NULL)
+    // NULL represents a null pointer
+    // Using the number of entries may be a better way of doing this
+    // Feels a little bit counter intuitive - am I only using a pointer for sake of it
+    for (int i = 0; i < count; i++)
     {
-        printf("%d\n", *ptr);
         // Keeps track of sum
-        A.sum += *ptr;
+        A.sum += arr[i];
 
         // Checks modulus of value
-        if (*ptr % 2 != 0)
+        if (arr[i] % 2 != 0)
         {
             A.odd += 1;
         } else {
@@ -138,17 +158,27 @@ struct MyStruct calculations(int arr[])
         }
 
         // Checks max value
-        if (*ptr > A.max)
-            A.max = *ptr;
+        if (arr[i] > A.max)
+            A.max = arr[i];
         
         // Checks min value
-        if (*ptr < A.min)
-            A.min = *ptr;
-
-        ptr++;
+        if (arr[i] < A.min)
+            A.min = arr[i];
     }
 
-    A.avg = A.sum / (A.min + A.max);
+    // Have to cast to a double before assignment
+    A.avg = (double) A.sum / count;
 
+    // Passes all values relating to A struct
     return A;
+}
+
+void print_results(struct MyStruct results)
+{
+    printf("Sum: %lld\n", results.sum);
+    printf("Average: %.2f\n", results.avg);
+    printf("Minimum: %d\n", results.min);
+    printf("Maximum: %d\n", results.max);
+    printf("Odd numbers: %d\n", results.odd);
+    printf("Even numbers: %d\n", results.even);
 }
