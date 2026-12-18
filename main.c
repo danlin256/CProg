@@ -54,6 +54,8 @@ Bonus challenge: Rewrite the program to store the numbers in an array before cal
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
+#include <math.h>
 
 // Using a macro for this exercise instead of MALLOC to make easier
 #define MAX_SIZE 30
@@ -72,6 +74,7 @@ struct MyStruct{
 // Initialised functions
 struct MyStruct calculations(int arr[], int count);
 void print_results(struct MyStruct results);
+void test_calculations(void);
 
 int main(void)
 {
@@ -85,7 +88,9 @@ int main(void)
     // Value of NOM will be unchanged if int is not entered
     // Program will end if number is not given
     // scanf returns # successful inputs
-    if (scanf("%d", &num_of_entries) && num_of_entries < MAX_SIZE)
+    if (scanf("%d", &num_of_entries) == 1 && 
+        num_of_entries < MAX_SIZE && 
+        num_of_entries >0)
     {
         int input = 0;
 
@@ -110,23 +115,7 @@ int main(void)
     /*
     Testing Values
     */
-    int a[] = {10, -3, 8, 15, 20};
-    int b[] = {5};
-    int c[] = {-2, -4, -6};
-    int d[] = {0, 0, 0};
-
-    printf("-------------------------\nTesting\n----------------------\n");
-    struct MyStruct B = calculations(a, 5);
-    print_results(B);
-
-    struct MyStruct C = calculations(b, 1);
-    print_results(C);
-
-    struct MyStruct D = calculations(c, 3);
-    print_results(D);
-
-    struct MyStruct E = calculations(d, 3);
-    print_results(E);
+    test_calculations();
 
     return 0;
 }
@@ -181,4 +170,43 @@ void print_results(struct MyStruct results)
     printf("Maximum: %d\n", results.max);
     printf("Odd numbers: %d\n", results.odd);
     printf("Even numbers: %d\n", results.even);
+}
+
+
+
+// Used assert to compare actual values
+// Simply checks if a value is non zero
+void test_calculations(void)
+{
+    int a[] = {10, -3, 8, 15, 20};
+    struct MyStruct result = calculations(a, 5);
+
+    assert(result.sum == 50);
+    assert(fabs(result.avg - 10.0) < 0.000001);
+    assert(result.min == -3);
+    assert(result.max == 20);
+    assert(result.odd == 2);
+    assert(result.even == 3);
+
+    int b[] = {5};
+    result = calculations(b, 1);
+
+    assert(result.sum == 5);
+    assert(result.avg == 5.0);
+    assert(result.min == 5);
+    assert(result.max == 5);
+    assert(result.odd == 1);
+    assert(result.even == 0);
+
+    int c[] = {-2, -4, -6};
+    result = calculations(c, 3);
+
+    assert(result.sum == -12);
+    assert(result.avg == -4.0);
+    assert(result.min == -6);
+    assert(result.max == -2);
+    assert(result.odd == 0);
+    assert(result.even == 3);
+
+    printf("All calculation tests passed!\n");
 }
