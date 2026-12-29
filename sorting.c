@@ -43,48 +43,122 @@ Hint: Consider how many comparisons are required to sort an array.
 // Simple binary search 
 // Using insertion sort - beginner friendly
 
-int* insertion_sort(int arr[], int length);
-void testing_sort(int ogArr[], int length);
+int* insertion_sort(int *arr, int length);
+void testing_sort(int *arr, int length);
+void printer(int *arr, int length);
+int rec_binary_search(int *arr, int left, int right, int val);
+int iter_binary_search(int *ptr, int length, int val);
+int remove_duplicates(int *ptr, int length);
 
 
 int main(void)
 {
-    int myArr[] = {4,2,3,1,9,8,10,7,5,6};
+    int myArr[] = {2,1,4,3,9,8,10,7,5,6};
     int *ptr = myArr;
     int length = sizeof(myArr) / sizeof(myArr[0]);
 
     // Tests that insertion sort is working
-    testing_sort(ptr, length);
+    //testing_sort(ptr, length);
+
+    // Displays original array
+    printf("OG\n");
+    printer(ptr, length);
+
+    // Sorting algorithm
+    // Re-assign ptr to point at different memory location
+    ptr = insertion_sort(ptr, length);
+
+    // Displays new sorted array
+    printf("New\n");
+    printer(ptr, length);
+
+    // Binary search
+    int rec_index = rec_binary_search(ptr, 0, length-1, 2);
+    int iter_index = iter_binary_search(ptr, length, 2);
+
+    if (rec_index != -1 && iter_index != -1)
+    {
+        printf("Value is at index %d\n", rec_index);
+        printf("Value is at index %d\n", iter_index);
+    } else {
+        printf("Value cannot be found");
+    }
+
+    int a = remove_duplicates(ptr, length);
+    printf("%d\n", a);
 
     return 0;
 }
 
-
-int* insertion_sort(int arr[], int length)
+// Recursive function
+int rec_binary_search(int *ptr, int left, int right, int val)
 {
-    // Take input
-    // Compare second value to 'sorted array'
-    
-    // Check that array is not empty 
-    if (length != 1 && length != 0)
-    {
-        for (int i = 1; i < length; i++)
-        {
-            // Check if value is smaller
-            while(arr[i] < arr[i-1])
-            {
-                // Swap
-                int var = arr[i];
-                arr[i] = arr[i-1];
-                arr[i-1] = var;
-            }
-        }
-    }
+    // Item cannot be found
+    if (left > right)
+        return -1;
 
-    return arr;
+    // Find middle value
+    int mid = left + (right - left) / 2;
+    
+    if (ptr[mid] == val)
+        return mid;
+
+    // Go right if larger
+    if (ptr[mid] < val)
+        return rec_binary_search(ptr, mid+1, right, val);
+
+    // Go left if smaller
+    return rec_binary_search(ptr, left, mid-1, val);
 }
 
-void testing_sort(int arr[], int length)
+// Iterative function
+int iter_binary_search(int *ptr, int length, int val)
+{
+    int left = 0, right = length-1;
+
+    while (left < right)
+    {
+        // Find mid point
+        int mid = left + (right - left) / 2;
+
+        // Item found
+        if (ptr[mid] == val)
+            return mid;
+        
+        if (ptr[mid] < val)
+            left = mid + 1;
+
+        if (ptr[mid] > val)
+            right = mid - 1;
+    }
+
+    return -1;
+}
+
+
+int* insertion_sort(int *ptr, int length)
+{
+    // Checks that length is atleast 2
+    for (int i = 1; i < length; i++)
+    {
+        int j = i;
+        // Compare against previous value
+        // Need to know when to stop
+        while (j > 0 && ptr[j] < (ptr[j-1]))
+        {
+            // Swap
+            int temp = ptr[j];
+            ptr[j] = ptr[j-1];
+            ptr[j-1] = temp;
+
+            j--;
+        }
+    }        
+
+    return ptr;
+}
+
+void testing_sort(int *arr, int length)
 {
     int sorted[] = {1,2,3,4,5,6,7,8,9,10};
 
@@ -93,4 +167,34 @@ void testing_sort(int arr[], int length)
     
 
     printf("Passed\n");
+}
+
+void printer(int *arr, int length)
+{
+    for (int i = 0; i < length; i++)
+    {
+        printf("%d ", *arr);
+        arr++;
+    }
+    printf("\n");
+}
+
+int remove_duplicates(int *ptr, int length)
+{
+    if (length <= 1)
+        return length;
+
+    int write = 1;
+
+    for (int read = 1; read < length; read++)
+    {
+        // Check if unique
+        if (ptr[read] != ptr[read-1])
+        {
+            ptr[write] = ptr[read];
+            write++;
+        }
+    }
+
+    return write;
 }
