@@ -22,18 +22,45 @@ int main(void)
 
     */
     // 'int' can be used as char are 8-bit integers
-    char c;
-    int counter = 0;
+    // getchar returns an int
+
+    // OG refactor
+    /*
+    int c;
+    int previous_char = 0;
 
     while ((c = getchar()) != EOF)
     {
         // Check if previous char was blank
-        if (c != ' '){
+        // Check if c is not empty
+        // Check if previous char was empty
+        // Check if c is a tab
+        if ((c != ' ' || !previous_char) && c != '\t'){
             putchar(c);
-            counter = 0;
-        } else if (c == ' ' && ++counter < 2) {
-            putchar(c);
+        } else if (c == '\t' && !previous_char) {
+            putchar(' ');
         }
+
+        // Will be used to compare previous character
+        previous_char = (c == ' ') || (c == '\t');
+    }
+    */
+
+    int c;
+    int previous_char = 0, whitespace = 0;
+
+    while ((c = getchar()) != EOF)
+    {
+        whitespace = (c == ' ' || c == '\t');
+
+        if (!whitespace){
+            putchar(c);
+        } else if (!previous_char) {
+            putchar(' ');
+        }
+
+        // Will be used to compare previous character
+        previous_char = whitespace;
     }
 
     return 0;
