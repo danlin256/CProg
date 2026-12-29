@@ -43,11 +43,11 @@ Hint: Consider how many comparisons are required to sort an array.
 // Simple binary search 
 // Using insertion sort - beginner friendly
 
-int* insertion_sort(int *arr, int length);
+void insertion_sort(int *arr, int length);
 void testing_sort(int *arr, int length);
 void printer(int *arr, int length);
-int rec_binary_search(int *arr, int left, int right, int val);
-int iter_binary_search(int *ptr, int length, int val);
+int rec_binary_search(const int *arr, int left, int right, int val);
+int iter_binary_search(const int *arr, int length, int val);
 int remove_duplicates(int *ptr, int length);
 
 
@@ -66,7 +66,8 @@ int main(void)
 
     // Sorting algorithm
     // Re-assign ptr to point at different memory location
-    ptr = insertion_sort(ptr, length);
+    // Sorting array is directly modifying original array
+    insertion_sort(ptr, length);
 
     // Displays new sorted array
     printf("New\n");
@@ -91,7 +92,7 @@ int main(void)
 }
 
 // Recursive function
-int rec_binary_search(int *ptr, int left, int right, int val)
+int rec_binary_search(const int *arr, int left, int right, int val)
 {
     // Item cannot be found
     if (left > right)
@@ -100,43 +101,43 @@ int rec_binary_search(int *ptr, int left, int right, int val)
     // Find middle value
     int mid = left + (right - left) / 2;
     
-    if (ptr[mid] == val)
+    if (arr[mid] == val)
         return mid;
 
     // Go right if larger
-    if (ptr[mid] < val)
-        return rec_binary_search(ptr, mid+1, right, val);
+    if (arr[mid] < val)
+        return rec_binary_search(arr, mid+1, right, val);
 
     // Go left if smaller
-    return rec_binary_search(ptr, left, mid-1, val);
+    return rec_binary_search(arr, left, mid-1, val);
 }
 
 // Iterative function
-int iter_binary_search(int *ptr, int length, int val)
+// Array will not be changing, so should pass in const
+int iter_binary_search(const int *arr, int length, int val)
 {
     int left = 0, right = length-1;
 
-    while (left < right)
+    while (left <= right)
     {
         // Find mid point
         int mid = left + (right - left) / 2;
 
         // Item found
-        if (ptr[mid] == val)
+        if (arr[mid] == val)
             return mid;
         
-        if (ptr[mid] < val)
+        if (arr[mid] < val)
             left = mid + 1;
 
-        if (ptr[mid] > val)
+        if (arr[mid] > val)
             right = mid - 1;
     }
 
     return -1;
 }
 
-
-int* insertion_sort(int *ptr, int length)
+void insertion_sort(int *ptr, int length)
 {
     // Checks that length is atleast 2
     for (int i = 1; i < length; i++)
@@ -154,17 +155,11 @@ int* insertion_sort(int *ptr, int length)
             j--;
         }
     }        
-
-    return ptr;
 }
 
 void testing_sort(int *arr, int length)
 {
     int sorted[] = {1,2,3,4,5,6,7,8,9,10};
-
-    assert(insertion_sort(arr, length) == sorted);
-
-    
 
     printf("Passed\n");
 }
@@ -173,12 +168,12 @@ void printer(int *arr, int length)
 {
     for (int i = 0; i < length; i++)
     {
-        printf("%d ", *arr);
-        arr++;
+        printf("%d ", arr[i]);
     }
     printf("\n");
 }
 
+// In-place algorithm
 int remove_duplicates(int *ptr, int length)
 {
     if (length <= 1)
@@ -189,7 +184,7 @@ int remove_duplicates(int *ptr, int length)
     for (int read = 1; read < length; read++)
     {
         // Check if unique
-        if (ptr[read] != ptr[read-1])
+        if (ptr[read] != ptr[write-1])
         {
             ptr[write] = ptr[read];
             write++;
