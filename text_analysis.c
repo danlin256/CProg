@@ -38,23 +38,67 @@ Ignore differences between uppercase and lowercase letters.
 
 #include <stdio.h>
 
+#define MAX_INPUT_LENGTH 200
+#define IN 1
+#define OUT 0
+
+void printer(int nc, int nw, int nv, int n_consonants, int nd, int n_whitespace);
+
 int main(void)
 {
-    char input[20];
-    char *ptr = input;
+    int nc = 0, nw = 0, nv = 0, n_consonants = 0, nd = 0, n_whitespace = 0;
 
-    printf("Enter your phrase: ");
-    scanf("%c", input);
+	int c, state = OUT;
 
-    printf("%c ", *(ptr+1));
+	printf("Press Enter to see stats\n");
+	while ((c = getchar()) != '\n')
+	{
+		int whitespace = (c == ' ') || (c == '\t');
+		if (!whitespace)
+		{
+			state = IN;
+			nc++;
+
+			// Check if digit
+			if (c >= '0' && c <= '9')
+			{
+				nd++;
+			}
+
+			// Check if vowel
+			if (c == 'a' || c == 'e' || c == 'i' ||
+				c == 'o' || c == 'u')
+			{
+				nv++;
+			} else {
+				n_consonants++;
+			}
 
 
-    while (*ptr != '\0'){
-        printf("%c ", *ptr);
-        ptr++;
-    }
-        
-    printf("\n");
+		} else if (state == IN) {
+			state = OUT;
+			n_whitespace++;
+			nw++;
+		}
+	}
+
+	if (state == IN)
+	{
+		nw++;
+	}
+	
+	printer(nc, nw, nv, n_consonants, nd, n_whitespace);
 
     return 0;
+}
+
+void printer(int nc, int nw, int nv, int n_consonants, int nd, int n_whitespace)
+{
+	printf("\n");
+	printf("Characters: %d\n", nc);
+	printf("Words: %d\n", nw);
+	printf("Vowels: %d\n", nv);
+	printf("Consonants: %d\n", n_consonants);
+	printf("Digits: %d\n", nd);
+	printf("Whitespace: %d\n", n_whitespace);
 }
